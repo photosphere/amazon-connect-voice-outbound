@@ -1,3 +1,7 @@
+import os
+import re
+import uuid
+
 import streamlit as st
 import boto3
 import pandas as pd
@@ -8,6 +12,9 @@ st.set_page_config(page_title="语音外呼Demo", page_icon="📞")
 
 # 设置页面标题
 st.title("语音外呼Demo")
+
+# E.164 号码格式：+ 国家码 + 号码，共 8~16 个字符
+E164_PATTERN = re.compile(r"^\+[1-9]\d{6,14}$")
 
 # 外呼语音通话函数
 def start_outbound_voice_call(
@@ -24,12 +31,13 @@ def start_outbound_voice_call(
         # 准备默认属性
         attributes = {'UserName': user_name}
         
-        # 准备 API 调用参数
+        # 准备 API 调用参数（ClientToken 保证同一次提交不会重复外呼）
         params = {
             'DestinationPhoneNumber': phone_number,
             'ContactFlowId': contact_flow_id,
             'InstanceId': connect_instance_id,
-            'Attributes': attributes
+            'Attributes': attributes,
+            'ClientToken': str(uuid.uuid4()),
         }
         
         # 添加可选参数（如果提供）
@@ -54,26 +62,29 @@ with st.form("outbound_form"):
                              max_chars=50)
     
     # 手机号码输入
-    # connect-us-1 MX number
-    phone_number = st.text_input("请输入手机号码", 
-                                placeholder="+12285332612",
-                                value="+525593312700",
-                                max_chars=13)
+    phone_number = st.text_input("请输入手机号码（E.164 格式）",
+                                 placeholder="+525500000000",
+                                 max_chars=16)
     
-    # 配置项折叠
-    # connect-us-finance.my.connect.aws
-    # DiDi DebtCollection Voicemail Flow
+    # 配置项折叠（默认值来自环境变量；联系流见 voice_outbound_lex_voicemail_flow.json）
     with st.expander("配置项", expanded=False):
-        connect_instance_id = st.text_input("Connect实例ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",value="31d131ac-b62a-4c16-a720-1154c8ddb841")
-        contact_flow_id = st.text_input("联系流ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",value="e5b39750-8132-44e0-adfb-be0ed7eb2d51")
-        source_phone_number = st.text_input("源电话号码（可选）", placeholder="+1234567890",value="+525552321084")
+        connect_instance_id = st.text_input("Connect实例ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+                                            value=os.environ.get("CONNECT_INSTANCE_ID", ""))
+        contact_flow_id = st.text_input("联系流ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+                                        value=os.environ.get("CONTACT_FLOW_ID", ""))
+        source_phone_number = st.text_input("源电话号码（可选）", placeholder="+525500000099",
+                                            value=os.environ.get("SOURCE_PHONE_NUMBER", ""))
     
     # 外呼按钮
     if st.form_submit_button("外呼"):
+        phone_number = phone_number.strip()
+        source_phone_number = source_phone_number.strip()
         if not user_name.strip():
             st.error("请输入用户名称")
-        elif not phone_number or len(phone_number) > 13:
-            st.error("请输入有效的手机号码")
+        elif not E164_PATTERN.match(phone_number):
+            st.error("请输入有效的手机号码（E.164 格式，例如 +525500000000）")
+        elif source_phone_number and not E164_PATTERN.match(source_phone_number):
+            st.error("源电话号码不是有效的 E.164 格式")
         elif not connect_instance_id:
             st.error("请输入Connect实例ID")
         elif not contact_flow_id:

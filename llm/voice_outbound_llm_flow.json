@@ -65,12 +65,6 @@
           "y": -260
         }
       },
-      "62262eeb-b890-4799-a6a3-7f8917eaf796": {
-        "position": {
-          "x": -280,
-          "y": -520
-        }
-      },
       "8e91ef12-6283-44b4-8888-393ef1f3faed": {
         "position": {
           "x": 560,
@@ -91,7 +85,7 @@
       },
       "ef07235d-43c7-4fe9-96e8-8d7219902cb8": {
         "position": {
-          "x": 280,
+          "x": 560,
           "y": 260
         }
       },
@@ -104,22 +98,8 @@
       "445f3b71-7789-4917-b15c-c51f94c0c060": {
         "position": {
           "x": 840,
-          "y": 260
+          "y": 520
         }
-      },
-      "2121535b-514b-44a4-8b2a-5d81c93bced8": {
-        "position": {
-          "x": -280,
-          "y": -260
-        },
-        "parameters": {
-          "LanguageCode": {
-            "useDynamic": true
-          }
-        },
-        "dynamicParams": [
-          "languageCode"
-        ]
       },
       "93f5e521-9ba8-4cb9-8aca-ea08ec2c2008": {
         "position": {
@@ -134,15 +114,12 @@
             "AliasArn": {
               "useLexBotDropdown": false
             }
-          },
-          "LexTimeoutSeconds": {
-            "Text": {
-              "unit": 3600
-            }
           }
         },
         "dynamicMetadata": {
-          "x-amz-lex:audio:start-timeout-ms:*:*": false
+          "x-amz-lex:audio:start-timeout-ms:*:*": false,
+          "SessionKey": true,
+          "UserName": true
         },
         "lexV2BotName": "",
         "useDynamic": true,
@@ -172,14 +149,71 @@
           "x": -280,
           "y": 0
         }
+      },
+      "1452d8e8-f6a3-486c-a227-365b634fb4aa": {
+        "position": {
+          "x": 560,
+          "y": 520
+        }
+      },
+      "eb216931-362d-42d4-9a10-054ee89df9f3": {
+        "position": {
+          "x": 1120,
+          "y": -260
+        }
+      },
+      "bdf031c1-a6c2-4c27-83e5-60f44ca06404": {
+        "position": {
+          "x": 560,
+          "y": 780
+        }
+      },
+      "82b7ac63-dab4-414c-b720-849ad627161c": {
+        "position": {
+          "x": 280,
+          "y": 520
+        }
+      },
+      "dde0d1ef-280f-406e-87e9-c39b88e9f9df": {
+        "position": {
+          "x": 0,
+          "y": 520
+        },
+        "useDynamic": false
+      },
+      "07093fb1-6248-407d-9603-ca327bf42624": {
+        "position": {
+          "x": 280,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "78de2a50-0504-4a53-9107-b92637d18d57",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "transfer"
+          },
+          {
+            "id": "006419d1-7686-4b2d-be4f-97ab39657130",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "end"
+          }
+        ]
       }
     },
     "Annotations": [],
     "name": "StartOutboundVoiceContact Bedrock Flow",
     "description": "Lex  - StartOutboundVoiceContact_DebtCollection_Bot",
     "type": "contactFlow",
-    "status": "published",
-    "hash": {}
+    "status": "published"
   },
   "Actions": [
     {
@@ -284,15 +318,15 @@
     },
     {
       "Parameters": {
-        "SSML": "<speak><break time=\"4s\"/></speak>"
+        "SSML": "<speak><break time=\"1s\"/></speak>"
       },
       "Identifier": "a3bf674e-dafa-4736-af19-d0b8c1c6c6a7",
       "Type": "MessageParticipant",
       "Transitions": {
-        "NextAction": "62262eeb-b890-4799-a6a3-7f8917eaf796",
+        "NextAction": "5572717b-dcd3-4a84-94c8-9424edeb477f",
         "Errors": [
           {
-            "NextAction": "62262eeb-b890-4799-a6a3-7f8917eaf796",
+            "NextAction": "5572717b-dcd3-4a84-94c8-9424edeb477f",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -300,27 +334,7 @@
     },
     {
       "Parameters": {
-        "FlowAttributes": {
-          "welcome_msg": {
-            "Value": "<speak><break time=\"3s\"/>您好，请问您是$.Attributes.UserName吗？</speak>"
-          }
-        }
-      },
-      "Identifier": "62262eeb-b890-4799-a6a3-7f8917eaf796",
-      "Type": "UpdateFlowAttributes",
-      "Transitions": {
-        "NextAction": "2121535b-514b-44a4-8b2a-5d81c93bced8",
-        "Errors": [
-          {
-            "NextAction": "2121535b-514b-44a4-8b2a-5d81c93bced8",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "Text": "好的，我们的客服代表正在接听您的电话。请您耐心等待。"
+        "Text": "正在为您转接人工客服，请稍候。"
       },
       "Identifier": "8e91ef12-6283-44b4-8888-393ef1f3faed",
       "Type": "MessageParticipant",
@@ -339,14 +353,14 @@
       "Identifier": "b9362d6b-eb16-42c9-8184-256617a71588",
       "Type": "TransferContactToQueue",
       "Transitions": {
-        "NextAction": "2badefc0-ae32-4707-9080-59bdc0fd2ae3",
+        "NextAction": "eb216931-362d-42d4-9a10-054ee89df9f3",
         "Errors": [
           {
-            "NextAction": "2badefc0-ae32-4707-9080-59bdc0fd2ae3",
+            "NextAction": "eb216931-362d-42d4-9a10-054ee89df9f3",
             "ErrorType": "QueueAtCapacity"
           },
           {
-            "NextAction": "2badefc0-ae32-4707-9080-59bdc0fd2ae3",
+            "NextAction": "eb216931-362d-42d4-9a10-054ee89df9f3",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -402,38 +416,20 @@
     },
     {
       "Parameters": {
-        "TargetContact": "Current",
-        "LanguageCode": "$.Attributes.LanguageCode"
-      },
-      "Identifier": "2121535b-514b-44a4-8b2a-5d81c93bced8",
-      "Type": "UpdateContactData",
-      "Transitions": {
-        "NextAction": "5572717b-dcd3-4a84-94c8-9424edeb477f",
-        "Errors": [
-          {
-            "NextAction": "5572717b-dcd3-4a84-94c8-9424edeb477f",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
         "SSML": "$.FlowAttributes.welcome_msg",
         "LexV2Bot": {
           "AliasArn": "arn:aws:lex:us-east-1:991727053196:bot-alias/Q2Y8ZIPP3Q/TSTALIASID"
         },
         "LexSessionAttributes": {
-          "x-amz-lex:audio:start-timeout-ms:*:*": "5000"
-        },
-        "LexTimeoutSeconds": {
-          "Text": "7200"
+          "x-amz-lex:audio:start-timeout-ms:*:*": "5000",
+          "SessionKey": "$.Attributes.SessionKey",
+          "UserName": "$.Attributes.UserName"
         }
       },
       "Identifier": "93f5e521-9ba8-4cb9-8aca-ea08ec2c2008",
       "Type": "ConnectParticipantWithLexBot",
       "Transitions": {
-        "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+        "NextAction": "1452d8e8-f6a3-486c-a227-365b634fb4aa",
         "Conditions": [
           {
             "NextAction": "8e91ef12-6283-44b4-8888-393ef1f3faed",
@@ -456,15 +452,15 @@
         ],
         "Errors": [
           {
-            "NextAction": "ef07235d-43c7-4fe9-96e8-8d7219902cb8",
+            "NextAction": "dde0d1ef-280f-406e-87e9-c39b88e9f9df",
             "ErrorType": "InputTimeLimitExceeded"
           },
           {
-            "NextAction": "ef07235d-43c7-4fe9-96e8-8d7219902cb8",
+            "NextAction": "07093fb1-6248-407d-9603-ca327bf42624",
             "ErrorType": "NoMatchingCondition"
           },
           {
-            "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+            "NextAction": "1452d8e8-f6a3-486c-a227-365b634fb4aa",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -474,7 +470,7 @@
       "Parameters": {
         "FlowAttributes": {
           "welcome_msg": {
-            "Value": "<speak>请问是$.Attributes.UserName 吗?</speak>"
+            "Value": "<speak>您好，请问您是$.Attributes.UserName吗？</speak>"
           }
         }
       },
@@ -486,6 +482,140 @@
           {
             "NextAction": "93f5e521-9ba8-4cb9-8aca-ea08ec2c2008",
             "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "抱歉，系统暂时无法处理您的请求，我们稍后再与您联系。再见。"
+      },
+      "Identifier": "1452d8e8-f6a3-486c-a227-365b634fb4aa",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+        "Errors": [
+          {
+            "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "抱歉，人工客服暂时无法接通，我们稍后再与您联系。再见。"
+      },
+      "Identifier": "eb216931-362d-42d4-9a10-054ee89df9f3",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "2badefc0-ae32-4707-9080-59bdc0fd2ae3",
+        "Errors": [
+          {
+            "NextAction": "2badefc0-ae32-4707-9080-59bdc0fd2ae3",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "由于长时间没有收到您的回应，我们稍后再与您联系。再见。"
+      },
+      "Identifier": "bdf031c1-a6c2-4c27-83e5-60f44ca06404",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+        "Errors": [
+          {
+            "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowAttributes": {
+          "welcome_msg": {
+            "Value": "<speak>您好，请问您还在听吗？</speak>"
+          }
+        }
+      },
+      "Identifier": "82b7ac63-dab4-414c-b720-849ad627161c",
+      "Type": "UpdateFlowAttributes",
+      "Transitions": {
+        "NextAction": "93f5e521-9ba8-4cb9-8aca-ea08ec2c2008",
+        "Errors": [
+          {
+            "NextAction": "93f5e521-9ba8-4cb9-8aca-ea08ec2c2008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "dde0d1ef-280f-406e-87e9-c39b88e9f9df",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "bdf031c1-a6c2-4c27-83e5-60f44ca06404",
+        "Conditions": [
+          {
+            "NextAction": "82b7ac63-dab4-414c-b720-849ad627161c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "bdf031c1-a6c2-4c27-83e5-60f44ca06404",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.next_action"
+      },
+      "Identifier": "07093fb1-6248-407d-9603-ca327bf42624",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "ef07235d-43c7-4fe9-96e8-8d7219902cb8",
+        "Conditions": [
+          {
+            "NextAction": "8e91ef12-6283-44b4-8888-393ef1f3faed",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "transfer"
+              ]
+            }
+          },
+          {
+            "NextAction": "445f3b71-7789-4917-b15c-c51f94c0c060",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "end"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "ef07235d-43c7-4fe9-96e8-8d7219902cb8",
+            "ErrorType": "NoMatchingCondition"
           }
         ]
       }

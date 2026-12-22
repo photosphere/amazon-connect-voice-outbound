@@ -13,18 +13,6 @@
           "y": 0
         }
       },
-      "99cfd10a-d0da-4b7b-b51a-f7954e4c5000": {
-        "position": {
-          "x": 1120,
-          "y": 0
-        }
-      },
-      "4304c9b9-2515-4bcc-9ee9-f507691fcd07": {
-        "position": {
-          "x": 1400,
-          "y": 260
-        }
-      },
       "4a58c60b-dfa7-4540-845f-215520b92d68": {
         "position": {
           "x": 280,
@@ -43,55 +31,149 @@
         },
         "overrideConsoleVoice": true
       },
+      "ff374a8c-15ec-4965-be2d-c1679b6e5435": {
+        "position": {
+          "x": 560,
+          "y": 0
+        }
+      },
+      "99cfd10a-d0da-4b7b-b51a-f7954e4c5000": {
+        "position": {
+          "x": 1100,
+          "y": -260
+        }
+      },
+      "4304c9b9-2515-4bcc-9ee9-f507691fcd07": {
+        "position": {
+          "x": 2100,
+          "y": 260
+        }
+      },
       "239b2236-78dd-4678-b601-7a08ebbe4ed2": {
         "position": {
-          "x": 840,
-          "y": 0
+          "x": 560,
+          "y": 260
         },
         "conditionMetadata": [
           {
-            "id": "c449849c-d0fd-4543-aba5-05834e1ba74d",
+            "id": "a60cebdf-31a1-4013-8deb-1844636d918f",
             "value": "1"
           },
           {
-            "id": "828ffbf1-c50c-482b-bb2b-70b228000ba2",
+            "id": "562bda0c-c2ff-4ed5-8467-2f21cd62b50a",
             "value": "2"
           }
         ]
       },
-      "bdc927da-1fa6-4979-bb51-464227a571c4": {
+      "32012d8b-dd99-442b-8d71-b2173f8225c0": {
         "position": {
-          "x": 560,
+          "x": 1600,
           "y": 0
-        },
-        "parameters": {
-          "Attributes": {
-            "UserName": {
-              "useDynamic": true
-            },
-            "Language": {
-              "useDynamic": true
-            }
-          }
-        },
-        "dynamicParams": [
-          "UserName",
-          "Language"
-        ]
+        }
       },
-      "ff374a8c-15ec-4965-be2d-c1679b6e5435": {
+      "51ac6937-7188-4331-a75c-b01dd548f022": {
         "position": {
-          "x": 560,
+          "x": 1850,
           "y": 260
         }
+      },
+      "d08031c2-7b9a-42b4-8394-445352514ae4": {
+        "position": {
+          "x": 1100,
+          "y": 260
+        },
+        "conditionMetadata": [
+          {
+            "id": "a9b6a9e1-96f3-4732-a99b-41ee0376c4e2",
+            "value": "1"
+          },
+          {
+            "id": "28e85f72-ef59-4dfa-96d4-347ffed292d0",
+            "value": "2"
+          }
+        ]
+      },
+      "ce0ff4c7-3cb0-4924-84cc-96f08da677a3": {
+        "position": {
+          "x": 1600,
+          "y": 260
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "BasicQueue"
+          }
+        },
+        "queue": {
+          "text": "BasicQueue"
+        }
+      },
+      "405f90fc-20b0-44aa-b61a-09f3970a4da6": {
+        "position": {
+          "x": 1600,
+          "y": 780
+        }
+      },
+      "f77f68cb-c9b0-4c05-9e23-bf0c2dc0d94d": {
+        "position": {
+          "x": 1850,
+          "y": 520
+        }
+      },
+      "32244d86-1f85-46f9-bda8-117764f16a03": {
+        "position": {
+          "x": 840,
+          "y": -260
+        }
+      },
+      "07641b39-4995-41d9-a291-599360d5f3d8": {
+        "position": {
+          "x": 1100,
+          "y": 40
+        }
+      },
+      "5f9f783d-6a80-4d12-84ed-c402dde0609f": {
+        "position": {
+          "x": 1100,
+          "y": 780
+        }
+      },
+      "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7": {
+        "position": {
+          "x": 840,
+          "y": 780
+        },
+        "useDynamic": false
+      },
+      "1596bddd-80ec-429a-a8c4-6866ae446d75": {
+        "position": {
+          "x": 1368,
+          "y": 0
+        }
+      },
+      "0de9ff32-28e0-4125-aa2c-ea3deb9fffc9": {
+        "position": {
+          "x": 1368,
+          "y": 430
+        }
+      },
+      "5e281927-5441-44cf-8743-9f36061fc196": {
+        "position": {
+          "x": 1368,
+          "y": 780
+        }
+      },
+      "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b": {
+        "position": {
+          "x": 1100,
+          "y": 520
+        },
+        "useDynamic": false
       }
     },
     "Annotations": [],
     "name": "StartOutboundVoiceContact IVR Flow",
-    "description": "还款通知",
     "type": "contactFlow",
-    "status": "published",
-    "hash": {}
+    "status": "published"
   },
   "Actions": [
     {
@@ -106,7 +188,57 @@
     },
     {
       "Parameters": {
-        "Text": "好的，我们会在今天晚上8点之后进行核对。谢谢。"
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        }
+      },
+      "Identifier": "4a58c60b-dfa7-4540-845f-215520b92d68",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "87d3854b-9525-4a1f-9c07-fc44d1715024"
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Zhiyu",
+        "TextToSpeechEngine": "Neural",
+        "TextToSpeechStyle": "None"
+      },
+      "Identifier": "87d3854b-9525-4a1f-9c07-fc44d1715024",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
+        "Errors": [
+          {
+            "NextAction": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak><break time=\"3s\"/>尊敬的$.Attributes.UserName，您好，您于$.Attributes.LoanDate在某某金融申请的贷款总金额为$.Attributes.LoanAmount元。第一期还款日$.Attributes.DueDate已经逾期，还款金额$.Attributes.DueAmount元，最低还款金额为$.Attributes.MinAmount元。请问您是否可以在$.Attributes.Deadline之前还款？有任何问题可以回拨我们的热线号码<say-as interpret-as='digits'>$.Attributes.Hotline</say-as></speak>"
+      },
+      "Identifier": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
+        "Errors": [
+          {
+            "NextAction": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "好的，我们会在$.Attributes.Deadline之后进行核对。谢谢。"
       },
       "Identifier": "99cfd10a-d0da-4b7b-b51a-f7954e4c5000",
       "Type": "MessageParticipant",
@@ -128,44 +260,17 @@
     },
     {
       "Parameters": {
-        "RecordingBehavior": {
-          "RecordedParticipants": [
-            "Agent",
-            "Customer"
-          ]
-        }
-      },
-      "Identifier": "4a58c60b-dfa7-4540-845f-215520b92d68",
-      "Type": "UpdateContactRecordingBehavior",
-      "Transitions": {
-        "NextAction": "87d3854b-9525-4a1f-9c07-fc44d1715024"
-      }
-    },
-    {
-      "Parameters": {
-        "TextToSpeechVoice": "Zhiyu",
-        "TextToSpeechEngine": "Neural",
-        "TextToSpeechStyle": "None"
-      },
-      "Identifier": "87d3854b-9525-4a1f-9c07-fc44d1715024",
-      "Type": "UpdateContactTextToSpeechVoice",
-      "Transitions": {
-        "NextAction": "bdc927da-1fa6-4979-bb51-464227a571c4"
-      }
-    },
-    {
-      "Parameters": {
         "StoreInput": "False",
-        "InputTimeLimitSeconds": "180",
+        "InputTimeLimitSeconds": "8",
         "Text": "可以请按1，不可以请按2或挂机，谢谢。根据征信业管理条例的规定，某某金融将如实上报您的逾期信息至金融信用信息基础数据库。如您已还款请忽略，谢谢。"
       },
       "Identifier": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
       "Type": "GetParticipantInput",
       "Transitions": {
-        "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+        "NextAction": "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7",
         "Conditions": [
           {
-            "NextAction": "99cfd10a-d0da-4b7b-b51a-f7954e4c5000",
+            "NextAction": "32244d86-1f85-46f9-bda8-117764f16a03",
             "Condition": {
               "Operator": "Equals",
               "Operands": [
@@ -174,7 +279,7 @@
             }
           },
           {
-            "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+            "NextAction": "07641b39-4995-41d9-a291-599360d5f3d8",
             "Condition": {
               "Operator": "Equals",
               "Operands": [
@@ -185,13 +290,141 @@
         ],
         "Errors": [
           {
-            "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+            "NextAction": "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7",
             "ErrorType": "InputTimeLimitExceeded"
           },
           {
-            "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+            "NextAction": "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7",
             "ErrorType": "NoMatchingCondition"
           },
+          {
+            "NextAction": "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "好的，我们客服专员会联系您处理申请延期还款，请您保持电话畅通。谢谢。"
+      },
+      "Identifier": "32012d8b-dd99-442b-8d71-b2173f8225c0",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+        "Errors": [
+          {
+            "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "51ac6937-7188-4331-a75c-b01dd548f022",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "f77f68cb-c9b0-4c05-9e23-bf0c2dc0d94d",
+        "Errors": [
+          {
+            "NextAction": "f77f68cb-c9b0-4c05-9e23-bf0c2dc0d94d",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "f77f68cb-c9b0-4c05-9e23-bf0c2dc0d94d",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "False",
+        "InputTimeLimitSeconds": "8",
+        "Text": "如果您无法按时还款，可以申请延期还款请按1，联系我们人工客服处理请按2或挂机，谢谢。根据征信业管理条例的规定，某某金融将如实上报您的逾期信息至金融信用信息基础数据库。如您已还款请忽略，谢谢。"
+      },
+      "Identifier": "d08031c2-7b9a-42b4-8394-445352514ae4",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b",
+        "Conditions": [
+          {
+            "NextAction": "1596bddd-80ec-429a-a8c4-6866ae446d75",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "1"
+              ]
+            }
+          },
+          {
+            "NextAction": "0de9ff32-28e0-4125-aa2c-ea3deb9fffc9",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b",
+            "ErrorType": "InputTimeLimitExceeded"
+          },
+          {
+            "NextAction": "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-east-1:991727053196:instance/b7e4b4ed-1bdf-4b14-b624-d9328f08725a/queue/cc9cc2ae-3b36-4cbb-8ba3-a1e6d6880781"
+      },
+      "Identifier": "ce0ff4c7-3cb0-4924-84cc-96f08da677a3",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "51ac6937-7188-4331-a75c-b01dd548f022",
+        "Errors": [
+          {
+            "NextAction": "51ac6937-7188-4331-a75c-b01dd548f022",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "感谢您的接听，再见。"
+      },
+      "Identifier": "405f90fc-20b0-44aa-b61a-09f3970a4da6",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+        "Errors": [
+          {
+            "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "抱歉，人工客服暂时无法接通，我们稍后再与您联系。再见。"
+      },
+      "Identifier": "f77f68cb-c9b0-4c05-9e23-bf0c2dc0d94d",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
+        "Errors": [
           {
             "NextAction": "4304c9b9-2515-4bcc-9ee9-f507691fcd07",
             "ErrorType": "NoMatchingError"
@@ -202,18 +435,17 @@
     {
       "Parameters": {
         "Attributes": {
-          "UserName": "$.Attributes.UserName",
-          "Language": "$.Attributes.Language"
+          "repay_intent": "will_pay"
         },
         "TargetContact": "Current"
       },
-      "Identifier": "bdc927da-1fa6-4979-bb51-464227a571c4",
+      "Identifier": "32244d86-1f85-46f9-bda8-117764f16a03",
       "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
+        "NextAction": "99cfd10a-d0da-4b7b-b51a-f7954e4c5000",
         "Errors": [
           {
-            "NextAction": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
+            "NextAction": "99cfd10a-d0da-4b7b-b51a-f7954e4c5000",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -221,16 +453,155 @@
     },
     {
       "Parameters": {
-        "SSML": "<speak><break time=\"3s\"/>尊敬的$.Attributes.UserName，您好，您于2025年7月1日在某某金融申请的贷款总金额为50000元。第一期还款日8月1日已经逾期，还款金额4478.67元，最低还款金额为447.87元。请问您是否可以在今天晚上8点之前还款？有任何问题可以回拨我们的热线号码<say-as interpret-as='digits'>8778422670</say-as></speak>"
+        "Attributes": {
+          "repay_intent": "cannot_pay"
+        },
+        "TargetContact": "Current"
       },
-      "Identifier": "ff374a8c-15ec-4965-be2d-c1679b6e5435",
-      "Type": "MessageParticipant",
+      "Identifier": "07641b39-4995-41d9-a291-599360d5f3d8",
+      "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
+        "NextAction": "d08031c2-7b9a-42b4-8394-445352514ae4",
         "Errors": [
           {
-            "NextAction": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
+            "NextAction": "d08031c2-7b9a-42b4-8394-445352514ae4",
             "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "repay_intent": "no_response"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "5f9f783d-6a80-4d12-84ed-c402dde0609f",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "405f90fc-20b0-44aa-b61a-09f3970a4da6",
+        "Errors": [
+          {
+            "NextAction": "405f90fc-20b0-44aa-b61a-09f3970a4da6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "1"
+      },
+      "Identifier": "26c0d89e-c8c2-496a-9ebc-dac23e1da8a7",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "5f9f783d-6a80-4d12-84ed-c402dde0609f",
+        "Conditions": [
+          {
+            "NextAction": "239b2236-78dd-4678-b601-7a08ebbe4ed2",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "5f9f783d-6a80-4d12-84ed-c402dde0609f",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "followup": "extension"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "1596bddd-80ec-429a-a8c4-6866ae446d75",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "32012d8b-dd99-442b-8d71-b2173f8225c0",
+        "Errors": [
+          {
+            "NextAction": "32012d8b-dd99-442b-8d71-b2173f8225c0",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "followup": "agent"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "0de9ff32-28e0-4125-aa2c-ea3deb9fffc9",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ce0ff4c7-3cb0-4924-84cc-96f08da677a3",
+        "Errors": [
+          {
+            "NextAction": "ce0ff4c7-3cb0-4924-84cc-96f08da677a3",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "followup": "no_response"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "5e281927-5441-44cf-8743-9f36061fc196",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "405f90fc-20b0-44aa-b61a-09f3970a4da6",
+        "Errors": [
+          {
+            "NextAction": "405f90fc-20b0-44aa-b61a-09f3970a4da6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "1"
+      },
+      "Identifier": "dc8ac77d-199e-425b-af5e-1dcbb0ae8b4b",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "5e281927-5441-44cf-8743-9f36061fc196",
+        "Conditions": [
+          {
+            "NextAction": "d08031c2-7b9a-42b4-8394-445352514ae4",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "5e281927-5441-44cf-8743-9f36061fc196",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
           }
         ]
       }

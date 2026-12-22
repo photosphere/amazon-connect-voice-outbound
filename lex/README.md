@@ -1,153 +1,70 @@
 # amazon-connect-voice-outbound
 
-### Automatic Outbound with custom message
+### Automatic Outbound with Lex bot
 
-#### voice_outbound_ivr.py
-<img width="763" height="445" alt="Image" src="https://github.com/user-attachments/assets/7316f6b4-3692-414d-a2dc-bc04c8e0dc53" />
+这个目录有两个场景，各自对应一个 Streamlit 外呼页面和一个联系流。
 
-#### voice_outbound_ivr_flow.json
-<img width="1523" height="660" alt="Image" src="https://github.com/user-attachments/assets/d7b0a35e-bb64-4d32-b5de-47ef15ad18b9" />
+| 页面 | 联系流 | 场景 |
+| --- | --- | --- |
+| `voice_outbound_lex.py` | `voice_outbound_lex_flow.json` | 催收提醒，客户用语音回答（Lex 识别“可以还款 / 申请延期 / 转人工”） |
+| `voice_outbound_lex_voicemail.py` | `voice_outbound_lex_voicemail_flow.json` | 外呼后用 Lex 判断接听方是真人还是语音信箱，结果写入联系属性 `amd_result` |
+
+两个联系流引用的 Lex 机器人别名和队列都属于原作者的演示账号。导入到自己的实例后，需要在 Lex 块和“设置工作队列”块里换成你自己的机器人和队列，然后发布。
 
 ---
 
-### Go CLI: `go/main.go`
+### 公共配置
 
-使用 [AWS SDK for Go v2](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/connect#Client.StartOutboundVoiceContact)
-的 `connect.Client.StartOutboundVoiceContact` 发起外呼，参数默认值与
-`voice_outbound_ivr.py` 中保持一致。
-
-#### 目录结构
-
-```
-ivr/
-└── go/
-    ├── go.mod
-    └── main.go
-```
-
-#### 准备依赖
-
-首次使用需在 `ivr/go/` 目录下拉取依赖：
+两个页面都从环境变量读取默认配置，也可以在页面的“配置项”里修改：
 
 ```bash
-cd ivr/go
-go mod tidy
+export CONNECT_INSTANCE_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+export CONTACT_FLOW_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+export SOURCE_PHONE_NUMBER=+12065550199   # 可选，实例中已认领的号码
+export AWS_REGION=us-east-1
+
+pip install streamlit boto3 pandas
 ```
 
-`go mod tidy` 会自动添加以下模块：
+电话号码必须是 E.164 格式（`+` 国家码 + 号码），例如 `+12065550100`、`+525500000000`。每次提交都会带一个新的 `ClientToken`，避免重复外呼。
 
-- `github.com/aws/aws-sdk-go-v2`
-- `github.com/aws/aws-sdk-go-v2/config`
-- `github.com/aws/aws-sdk-go-v2/service/connect`
+---
 
-#### 配置 AWS 凭证
-
-程序使用默认凭证链（环境变量、`~/.aws/credentials`、IAM Role 等）。可通过以下任一方式提供：
+### 催收提醒：`voice_outbound_lex.py`
 
 ```bash
-export AWS_ACCESS_KEY_ID=...
-export AWS_SECRET_ACCESS_KEY=...
-export AWS_REGION=us-east-1            # 或通过 -region 标志指定
-# 或者
-aws configure
+streamlit run voice_outbound_lex.py
 ```
+
+外呼时传入 `UserName`（客户称呼）和 `Language`。联系流先问“请问是 XX 吗?”，再根据 Lex 返回的意图分支：
+
+- `CustomerIntent` 且槽位 `DebtResult=可以`：确认还款时间后挂断。
+- `DelayIntent`：告知客服专员会联系处理延期，然后挂断。
+- `TransferToAgentIntent`：转人工队列。
 
 调用方需具备 `connect:StartOutboundVoiceContact` 权限。
 
-#### 运行
-
-使用默认参数（与 Python 版一致）：
-
-```bash
-go run . \
-  -phone-number=+12285332612 \
-  -user-name=康先生 \
-  -instance-id=b7e4b4ed-1bdf-4b14-b624-d9328f08725a \
-  -contact-flow-id=9168f50a-d81e-4060-a2cb-a127fe3d9198 \
-  -source-phone-number=+13072633584 \
-  -language=ZH \
-  -region=us-east-1
-```
-
-或编译后执行：
-
-```bash
-go build -o voice-outbound .
-./voice-outbound -phone-number=+12285332612
-```
-
-#### 命令行参数
-
-| 标志 | 默认值 | 说明 | 对应 API 字段 |
-| --- | --- | --- | --- |
-| `-phone-number` | `+12285332612` | 目标号码 (E.164) | `DestinationPhoneNumber` |
-| `-user-name` | `康先生` | 用户姓名，写入联系流属性 | `Attributes.UserName` |
-| `-instance-id` | `b7e4b4ed-1bdf-4b14-b624-d9328f08725a` | Amazon Connect 实例 ID | `InstanceId` |
-| `-contact-flow-id` | `9168f50a-d81e-4060-a2cb-a127fe3d9198` | 联系流 ID | `ContactFlowId` |
-| `-source-phone-number` | `+13072633584` | 主叫号码（留空则不传） | `SourcePhoneNumber` |
-| `-language` | `ZH` | 语种属性 | `Attributes.Language` |
-| `-region` | _(空)_ | AWS 区域，留空则使用默认配置 | — |
-
-#### 输出示例
-
-```
-成功发起外呼电话到 +12285332612, ContactId: 12345678-aaaa-bbbb-cccc-1234567890ab
-```
-
 ---
 
-### AWS CLI: `aws connect start-outbound-voice-contact`
-
-直接通过 [AWS CLI](https://docs.aws.amazon.com/cli/latest/reference/connect/start-outbound-voice-contact.html)
-发起外呼，参数取值与 `voice_outbound_ivr.py` 中保持一致。
-
-#### 前置条件
-
-- 已安装 [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)。
-- 已配置具备 `connect:StartOutboundVoiceContact` 权限的凭证（`aws configure` 或环境变量）。
-- AWS 区域设置为 Amazon Connect 实例所在区域，例如 `us-east-1`。
-
-#### 命令示例
+### 语音信箱检测：`voice_outbound_lex_voicemail.py`
 
 ```bash
-aws connect start-outbound-voice-contact \
-  --region us-east-1 \
-  --destination-phone-number "+12285332612" \
-  --contact-flow-id "9168f50a-d81e-4060-a2cb-a127fe3d9198" \
-  --instance-id "b7e4b4ed-1bdf-4b14-b624-d9328f08725a" \
-  --source-phone-number "+13072633584" \
-  --attributes UserName=康先生,Language=ZH
+streamlit run voice_outbound_lex_voicemail.py
 ```
 
-也可以将 `--attributes` 改为 JSON 形式（与 SDK 调用一致）：
+联系流接通后用一个只含 `VoicemailIntent` 的 Lex 机器人听接听方的第一句话，并写入联系属性：
 
-```bash
-aws connect start-outbound-voice-contact \
-  --region us-east-1 \
-  --destination-phone-number "+12285332612" \
-  --contact-flow-id "9168f50a-d81e-4060-a2cb-a127fe3d9198" \
-  --instance-id "b7e4b4ed-1bdf-4b14-b624-d9328f08725a" \
-  --source-phone-number "+13072633584" \
-  --attributes '{"UserName":"康先生","Language":"ZH"}'
-```
+| `amd_result` | 含义 |
+| --- | --- |
+| `voicemail` | 命中 `VoicemailIntent`（语音信箱提示音或问候语） |
+| `human` | 未命中，按真人处理 |
+| `error` | Lex 调用出错 |
 
-> 提示：使用 `--client-token <UUID>` 可保证调用幂等，避免重复外呼。
+页面按钮：
 
-#### 参数说明
+- **外呼**：发起外呼，记录 `ContactId` 和发起时间。
+- **更新**：调用 `DescribeContact`，显示接通、转坐席、挂断时间、挂断原因和 `amd_result`。
+- **导出**：把当前表格导出为 CSV。
+- **加载通话**：显示 `DescribeContact` 的完整返回。
 
-| CLI 参数 | 取值 | 对应 API 字段 |
-| --- | --- | --- |
-| `--destination-phone-number` | `+12285332612` | `DestinationPhoneNumber` |
-| `--contact-flow-id` | `9168f50a-d81e-4060-a2cb-a127fe3d9198` | `ContactFlowId` |
-| `--instance-id` | `b7e4b4ed-1bdf-4b14-b624-d9328f08725a` | `InstanceId` |
-| `--source-phone-number` | `+13072633584` | `SourcePhoneNumber` |
-| `--attributes` | `UserName=康先生,Language=ZH` | `Attributes` |
-| `--region` | `us-east-1` | — |
-
-#### 返回示例
-
-```json
-{
-    "ContactId": "12345678-aaaa-bbbb-cccc-1234567890ab"
-}
-```
+调用方需具备 `connect:StartOutboundVoiceContact` 和 `connect:DescribeContact` 权限。

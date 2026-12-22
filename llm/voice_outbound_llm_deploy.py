@@ -1,188 +1,117 @@
-import streamlit as st
-import boto3
-import json
-import zipfile
 import os
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+
+import streamlit as st
 
 st.set_page_config(page_title="Amazon Connect自动化部署", page_icon="🚀")
 st.title("Amazon Connect自动化部署")
 
-def create_cdk_app(aws_access_key, aws_secret_key, region, connect_instance_id, stack_name):
-    """创建CDK应用代码"""
-    cdk_code = f'''import aws_cdk as cdk
-from aws_cdk import (
-    Stack,
-    aws_lambda as _lambda,
-    aws_iam as iam,
-    aws_connect as connect,
-    aws_lex as lex,
-)
-from constructs import Construct
-import json
+HERE = Path(__file__).resolve().parent
+CDK_APP = HERE / "cdk_app.py"
+REQUIRED_FILES = ["cdk_app.py", "lambda/lambda_function.py",
+                  "voice_outbound_llm_flow.json", "voice_outbound_llm_lex.zip"]
+DEFAULT_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 
-class VoiceOutboundStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
-        super().__init__(scope, construct_id, **kwargs)
-        
-        # Lambda执行角色
-        lambda_role = iam.Role(
-            self, "LambdaRole",
-            assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
-            managed_policies=[
-                iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
-                iam.ManagedPolicy.from_aws_managed_policy_name("AmazonBedrockFullAccess"),
-                iam.ManagedPolicy.from_aws_managed_policy_name("AmazonConnect_FullAccess")
-            ]
-        )
-        
-        # Lambda函数
-        lambda_function = _lambda.Function(
-            self, "VoiceOutboundLambda",
-            runtime=_lambda.Runtime.PYTHON_3_9,
-            handler="lambda_function.lambda_handler",
-            code=_lambda.Code.from_asset("voice_outbound_llm_lambda.zip"),
-            role=lambda_role,
-            timeout=cdk.Duration.minutes(5)
-        )
-        
-        # 联系流 - 仅在文件存在时创建
-        try:
-            with open("voice_outbound_llm_flow.json", "r") as f:
-                flow_content = json.load(f)
-            
-            contact_flow = connect.CfnContactFlow(
-                self, "VoiceOutboundFlow",
-                instance_arn=f"arn:aws:connect:{region}:{{self.account}}:instance/{connect_instance_id}",
-                name="VoiceOutboundLLMFlow",
-                type="CONTACT_FLOW",
-                content=json.dumps(flow_content)
-            )
-        except FileNotFoundError:
-            print("voice_outbound_llm_flow.json not found, skipping contact flow creation")
 
-app = cdk.App()
-VoiceOutboundStack(app, "{stack_name}")
-app.synth()
-'''
-    return cdk_code
+def cdk_command():
+    """Use a globally installed cdk CLI, otherwise run it through npx."""
+    if shutil.which("cdk"):
+        return ["cdk"]
+    return ["npx", "--yes", "aws-cdk@2"]
 
-def deploy_resources(aws_access_key, aws_secret_key, region, connect_instance_id, stack_name, use_default_credentials=False):
-    """部署AWS资源"""
+
+def deploy_resources(aws_access_key, aws_secret_key, region, connect_instance_id,
+                     queue_id, model_id, stack_name, use_default_credentials=False):
+    """部署AWS资源，返回 (是否成功, 标准输出, 错误输出)"""
+    # 凭证只传给子进程，不写入当前 Streamlit 进程的环境变量
+    env = dict(os.environ, AWS_REGION=region, AWS_DEFAULT_REGION=region)
+    if not use_default_credentials:
+        env.update(AWS_ACCESS_KEY_ID=aws_access_key, AWS_SECRET_ACCESS_KEY=aws_secret_key)
+        env.pop("AWS_SESSION_TOKEN", None)
+        env.pop("AWS_PROFILE", None)
+
     try:
-        # 设置AWS凭证
-        if not use_default_credentials:
-            os.environ['AWS_ACCESS_KEY_ID'] = aws_access_key
-            os.environ['AWS_SECRET_ACCESS_KEY'] = aws_secret_key
-        os.environ['AWS_DEFAULT_REGION'] = region
-        
-        with tempfile.TemporaryDirectory() as temp_dir:
-            # 创建CDK项目结构
-            app_py = os.path.join(temp_dir, "app.py")
-            with open(app_py, "w") as f:
-                f.write(create_cdk_app(aws_access_key, aws_secret_key, region, connect_instance_id, stack_name))
-            
-            # 复制必要文件
-            current_dir = Path(__file__).parent
-            for file_name in ["voice_outbound_llm_flow.json", "voice_outbound_llm_lambda.zip", "voice_outbound_llm_lex.zip"]:
-                src = current_dir / file_name
-                if src.exists():
-                    dst = os.path.join(temp_dir, file_name)
-                    if file_name.endswith('.zip'):
-                        import shutil
-                        shutil.copy2(src, dst)
-                    else:
-                        with open(src, 'r') as f_src, open(dst, 'w') as f_dst:
-                            f_dst.write(f_src.read())
-            
-            # 创建cdk.json
-            cdk_json = os.path.join(temp_dir, "cdk.json")
-            with open(cdk_json, "w") as f:
-                json.dump({
-                    "app": "python app.py",
-                    "watch": {
-                        "include": ["**"],
-                        "exclude": ["README.md", "cdk*.json", "requirements*.txt", "source.bat", "**/__pycache__", "**/*.pyc"]
-                    },
-                    "context": {
-                        "@aws-cdk/aws-lambda:recognizeLayerVersion": True,
-                        "@aws-cdk/core:checkSecretUsage": True,
-                        "@aws-cdk/core:target-partitions": ["aws", "aws-cn"]
-                    }
-                }, f, indent=2)
-            
-            # 创建requirements.txt
-            requirements = os.path.join(temp_dir, "requirements.txt")
-            with open(requirements, "w") as f:
-                f.write("aws-cdk-lib>=2.0.0\nconstructs>=10.0.0")
-            
-            # 安装依赖
-            subprocess.run(["pip", "install", "-r", "requirements.txt"], cwd=temp_dir, check=True)
-            
-            # Bootstrap CDK环境
-            bootstrap_result = subprocess.run(["cdk", "bootstrap"], 
-                                            cwd=temp_dir, capture_output=True, text=True)
-            if bootstrap_result.returncode != 0:
-                return False, bootstrap_result.stdout, f"Bootstrap失败: {bootstrap_result.stderr}"
-            
+        # 在当前 Python 环境安装 CDK 依赖
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                        "aws-cdk-lib>=2.150.0", "constructs>=10.0.0"],
+                       check=True, capture_output=True, text=True, env=env)
+
+        with tempfile.TemporaryDirectory() as out_dir:
+            common = ["--app", f'"{sys.executable}" "{CDK_APP}"', "--output", out_dir,
+                      "-c", f"instance_id={connect_instance_id}",
+                      "-c", f"queue_id={queue_id}",
+                      "-c", f"model_id={model_id}",
+                      "-c", f"stack_name={stack_name}"]
+
+            # Bootstrap CDK环境（已 bootstrap 的账号/区域会直接跳过）
+            bootstrap = subprocess.run(cdk_command() + ["bootstrap"] + common,
+                                       cwd=HERE, capture_output=True, text=True, env=env)
+            if bootstrap.returncode != 0:
+                return False, bootstrap.stdout, f"Bootstrap失败: {bootstrap.stderr}"
+
             # 部署
-            result = subprocess.run(["cdk", "deploy", "--require-approval", "never"], 
-                                  cwd=temp_dir, capture_output=True, text=True)
-            
+            result = subprocess.run(cdk_command() + ["deploy", stack_name, "--require-approval", "never"] + common,
+                                    cwd=HERE, capture_output=True, text=True, env=env)
             return result.returncode == 0, result.stdout, result.stderr
-            
+
+    except subprocess.CalledProcessError as e:
+        return False, e.stdout or "", e.stderr or str(e)
     except Exception as e:
         return False, "", str(e)
+
 
 # Streamlit界面
 with st.form("deploy_form"):
     st.subheader("AWS配置")
-    use_default_credentials = st.checkbox("使用默认AWS凭证", help="使用本地配置的AWS凭证（~/.aws/credentials）")
-    
+    use_default_credentials = st.checkbox("使用默认AWS凭证", value=True,
+                                          help="使用本地配置的AWS凭证（环境变量、~/.aws/config 等）")
+
     if not use_default_credentials:
         aws_access_key = st.text_input("AWS Access Key ID", type="password")
         aws_secret_key = st.text_input("AWS Secret Access Key", type="password")
     else:
         aws_access_key = ""
         aws_secret_key = ""
-    
-    region = st.selectbox("AWS Region", ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-1"])
-    
+
+    region = st.selectbox("AWS Region", ["us-east-1", "us-west-2", "eu-west-2", "eu-central-1",
+                                         "ap-southeast-1", "ap-southeast-2", "ap-northeast-1"])
+
     st.subheader("Amazon Connect配置")
     connect_instance_id = st.text_input("Amazon Connect实例ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
+    queue_id = st.text_input("转人工使用的队列ID", placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+                             help="Connect 管理后台 → 路由 → 队列，打开队列后 URL 中的 ID")
+    model_id = st.text_input("Bedrock 模型ID", value=DEFAULT_MODEL_ID)
     stack_name = st.text_input("Stack名称", value="VoiceOutboundStack", placeholder="输入CDK Stack名称")
-    
+
     if st.form_submit_button("开始部署"):
-        if use_default_credentials:
-            required_fields = [connect_instance_id, stack_name]
-        else:
-            required_fields = [aws_access_key, aws_secret_key, connect_instance_id, stack_name]
-        
+        required_fields = [connect_instance_id, queue_id, model_id, stack_name]
+        if not use_default_credentials:
+            required_fields += [aws_access_key, aws_secret_key]
+
         if not all(required_fields):
             st.error("请填写所有必填字段")
         else:
             with st.spinner("正在部署资源..."):
-                success, stdout, stderr = deploy_resources(aws_access_key, aws_secret_key, region, connect_instance_id, stack_name, use_default_credentials)
-                
+                success, stdout, stderr = deploy_resources(
+                    aws_access_key, aws_secret_key, region, connect_instance_id,
+                    queue_id, model_id, stack_name, use_default_credentials)
+
                 if success:
-                    st.success("部署成功！")
-                    if stdout:
-                        st.text_area("部署输出", stdout, height=200)
+                    st.success("部署成功！把输出中的 ContactFlowId 和 SessionTableName 填到 voice_outbound_llm.py 的配置项里。")
+                    # cdk deploy 把 Outputs 打印在 stderr
+                    st.text_area("部署输出", (stdout or "") + (stderr or ""), height=300)
                 else:
                     st.error("部署失败")
-                    if stderr:
-                        st.text_area("错误信息", stderr, height=200)
+                    st.text_area("错误信息", (stderr or "") + (stdout or ""), height=300)
 
 # 文件检查状态
 st.subheader("部署文件状态")
-current_dir = Path(__file__).parent
-required_files = ["voice_outbound_llm_flow.json", "voice_outbound_llm_lambda.zip", "voice_outbound_llm_lex.zip"]
-
-for file_name in required_files:
-    file_path = current_dir / file_name
-    if file_path.exists():
+for file_name in REQUIRED_FILES:
+    if (HERE / file_name).exists():
         st.success(f"✅ {file_name}")
     else:
         st.error(f"❌ {file_name} - 文件不存在")

@@ -2,23 +2,56 @@
 // StartOutboundVoiceContact API 发起一通外呼电话。
 //
 // 参考文档:
-//   https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/connect#Client.StartOutboundVoiceContact
 //
-// 参数取值与同目录下 voice_outbound_ivr.py 中的默认值保持一致，可通过命令行
-// 标志覆盖。
+//	https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/connect#Client.StartOutboundVoiceContact
+//
+// 参数与同目录上一级的 voice_outbound_ivr.py 保持一致。实例 ID、联系流 ID 和
+// 主叫号码的默认值来自环境变量 CONNECT_INSTANCE_ID / CONTACT_FLOW_ID /
+// SOURCE_PHONE_NUMBER，可通过命令行标志覆盖。
 package main
 
 import (
 	"context"
+	"crypto/rand"
 	"flag"
 	"fmt"
 	"log"
 	"os"
+	"regexp"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/connect"
 )
+
+// E.164 号码格式：+ 国家码 + 号码，共 8~16 个字符
+var e164 = regexp.MustCompile(`^\+[1-9]\d{6,14}$`)
+
+// billField 对应联系流 voice_outbound_ivr_flow.json 中的 $.Attributes.<Attr>
+type billField struct {
+	Attr, Flag, Default, Usage string
+}
+
+var billFields = []billField{
+	{"LoanDate", "loan-date", "2025年7月1日", "贷款申请日期"},
+	{"LoanAmount", "loan-amount", "50000", "贷款总金额（元）"},
+	{"DueDate", "due-date", "8月1日", "逾期的还款日"},
+	{"DueAmount", "due-amount", "4478.67", "还款金额（元）"},
+	{"MinAmount", "min-amount", "447.87", "最低还款金额（元）"},
+	{"Deadline", "deadline", "今天晚上8点", "还款截止时间"},
+	{"Hotline", "hotline", "8778422670", "回拨热线号码"},
+}
+
+// newClientToken 生成 UUID v4，作为 ClientToken 保证重试不会重复外呼。
+func newClientToken() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		log.Fatalf("生成 ClientToken 失败: %v", err)
+	}
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
 
 func main() {
 	var (
@@ -27,23 +60,45 @@ func main() {
 		instanceID        string
 		contactFlowID     string
 		sourcePhoneNumber string
-		language          string
 		region            string
+		clientToken       string
 	)
 
-	flag.StringVar(&phoneNumber, "phone-number", "+12285332612", "目标电话号码 (E.164 格式), 对应 DestinationPhoneNumber")
+	flag.StringVar(&phoneNumber, "phone-number", "", "目标电话号码 (E.164 格式, 必填), 对应 DestinationPhoneNumber")
 	flag.StringVar(&userName, "user-name", "康先生", "用户名称, 作为 Attributes.UserName 传入联系流")
-	flag.StringVar(&instanceID, "instance-id", "b7e4b4ed-1bdf-4b14-b624-d9328f08725a", "Amazon Connect 实例 ID, 对应 InstanceId")
-	flag.StringVar(&contactFlowID, "contact-flow-id", "9168f50a-d81e-4060-a2cb-a127fe3d9198", "联系流 ID, 对应 ContactFlowId")
-	flag.StringVar(&sourcePhoneNumber, "source-phone-number", "+13072633584", "主叫号码 (可选, 留空则不传), 对应 SourcePhoneNumber")
-	flag.StringVar(&language, "language", "ZH", "Attributes.Language 的值")
+	flag.StringVar(&instanceID, "instance-id", os.Getenv("CONNECT_INSTANCE_ID"), "Amazon Connect 实例 ID, 对应 InstanceId (默认取 $CONNECT_INSTANCE_ID)")
+	flag.StringVar(&contactFlowID, "contact-flow-id", os.Getenv("CONTACT_FLOW_ID"), "联系流 ID, 对应 ContactFlowId (默认取 $CONTACT_FLOW_ID)")
+	flag.StringVar(&sourcePhoneNumber, "source-phone-number", os.Getenv("SOURCE_PHONE_NUMBER"), "主叫号码 (可选, 留空则不传), 对应 SourcePhoneNumber (默认取 $SOURCE_PHONE_NUMBER)")
 	flag.StringVar(&region, "region", "", "AWS 区域 (留空则使用环境变量或默认配置)")
+	flag.StringVar(&clientToken, "client-token", "", "幂等令牌 (留空则自动生成), 对应 ClientToken")
+
+	billValues := make([]*string, len(billFields))
+	for i, f := range billFields {
+		billValues[i] = flag.String(f.Flag, f.Default, f.Usage+", 对应 Attributes."+f.Attr)
+	}
 	flag.Parse()
 
 	if phoneNumber == "" || instanceID == "" || contactFlowID == "" {
 		log.Println("phone-number, instance-id, contact-flow-id 均为必填")
 		flag.Usage()
 		os.Exit(2)
+	}
+	if !e164.MatchString(phoneNumber) {
+		log.Fatalf("phone-number 不是有效的 E.164 号码: %q", phoneNumber)
+	}
+	if sourcePhoneNumber != "" && !e164.MatchString(sourcePhoneNumber) {
+		log.Fatalf("source-phone-number 不是有效的 E.164 号码: %q", sourcePhoneNumber)
+	}
+
+	attributes := map[string]string{"UserName": userName}
+	for i, f := range billFields {
+		if *billValues[i] == "" {
+			log.Fatalf("-%s 不能为空 (联系流会播报这个值)", f.Flag)
+		}
+		attributes[f.Attr] = *billValues[i]
+	}
+	if clientToken == "" {
+		clientToken = newClientToken()
 	}
 
 	ctx := context.Background()
@@ -64,10 +119,8 @@ func main() {
 		DestinationPhoneNumber: aws.String(phoneNumber),
 		ContactFlowId:          aws.String(contactFlowID),
 		InstanceId:             aws.String(instanceID),
-		Attributes: map[string]string{
-			"UserName": userName,
-			"Language": language,
-		},
+		Attributes:             attributes,
+		ClientToken:            aws.String(clientToken),
 	}
 
 	if sourcePhoneNumber != "" {
